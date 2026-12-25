@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PRO ZAYTAN Reactor Core</title>
+<meta name="claude:search" content="A cinematic hacker-terminal dashboard with simulated website monitoring for an animation ad. It shows live multivariable calculus, 125 reactor nodes, a rotating 3D surface and a big nuclear-style launch button.">
+<style>
+:root{--bg:#03070d;--panel:#08121d;--line:#163a52;--ink:#bfeaff;--cy:#22d3ee;--am:#ffb000;--red:#ff2d3f;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:12px/1.45 "Share Tech Mono",ui-monospace,monospace;padding:10px;transition:background .4s}
+body.hot{--cy:#ff5a36;--line:#6b1c22;--bg:#120306;--panel:#1c070b}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
+h1{font:900 clamp(22px,4vw,44px) Orbitron,sans-serif;color:var(--cy);text-shadow:0 0 18px var(--cy)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+section{background:var(--panel);border:1px solid var(--line);padding:8px;min-width:0}
+h2{font-size:12px;color:var(--am);margin-bottom:6px;font-weight:400}
+pre{height:250px;overflow:hidden;white-space:pre-wrap;word-break:break-all}
+canvas{width:100%;height:250px;display:block}
+#nodes{display:grid;grid-template-columns:repeat(25,1fr);gap:3px}
+#nodes i{aspect-ratio:1;background:var(--cy);opacity:.2}
+.core{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#btn{width:170px;height:170px;border-radius:50%;border:10px solid;border-color:var(--am);background:radial-gradient(circle at 40% 30%,#ff7a80,var(--red) 45%,#5c0008);color:#fff;font:900 20px Orbitron,sans-serif;cursor:pointer;box-shadow:0 0 45px var(--red),0 12px 0 #3a0006}
+#btn:active{transform:translateY(8px);box-shadow:0 0 90px var(--red),0 3px 0 #3a0006}
+#btn:focus-visible{outline:3px solid #fff;outline-offset:5px}
+#status{font:700 18px Orbitron,sans-serif;color:var(--am)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stats b{display:block;font:700 24px Orbitron,sans-serif;color:var(--cy)}
+.wide{grid-column:1/-1}
+#big{position:fixed;inset:0;display:none;place-items:center;text-align:center;pointer-events:none;font:900 clamp(50px,13vw,180px) Orbitron,sans-serif;color:#fff;text-shadow:0 0 40px var(--red),0 0 90px var(--red)}
+.admin{text-align:right;border:1px solid var(--am);padding:6px 16px;color:var(--am)}
+.admin b{display:block;font:900 24px Orbitron,sans-serif;color:#fff;letter-spacing:4px}
+@media(min-width:960px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-column:span 2}}
+#swarm{height:380px;background:#01040a}
+#roster{height:64px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));color:#4ade80}
+#panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+#panel button{font:12px 'Share Tech Mono',monospace;color:var(--ink);background:#10202f;border:2px solid #456;border-bottom-width:6px;padding:10px 4px;cursor:pointer}
+#panel button::before{content:'';display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 6px;background:#333}
+#panel button.on{border-color:var(--c);box-shadow:0 0 14px var(--c)}
+#panel button.on::before{background:var(--c);box-shadow:0 0 10px var(--c)}
+#out{height:220px;color:#4ade80}
+#cmd{width:100%;background:#000;color:#4ade80;border:1px solid #4ade80;font:14px 'Share Tech Mono',monospace;padding:8px}
+#scan{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:8px 0}
+#scan i{aspect-ratio:1;background:#1b2b3a}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap">
+</head>
+<body>
+<header><h1>PRO ZAYTAN</h1><div>root@zaytan-core:~# ./monitor --team-site --agents=115<br><span id="clock"></span></div><div class="admin">ADMINS ONLY<b>ZEKI</b></div></header>
+<main class="grid">
+<section><h2>&gt; kernel source (executing)</h2><pre id="code"></pre></section>
+<section><h2>&gt; traffic field f(x,y,t)</h2><canvas id="surf"></canvas></section>
+<section class="core"><div id="status">CORE STABLE</div><button id="btn">LAUNCH</button><div>Click or press space</div></section>
+<section class="wide"><h2>&gt; 115 AI agents on duty (type a word and watch them)</h2><canvas id="swarm"></canvas><div id="roster"></div></section>
+<section class="wide"><h2>&gt; reactor control panel</h2><div id="panel"></div></section>
+<section class="two"><h2>&gt; command terminal</h2><pre id="out"></pre><input id="cmd" placeholder="type any command, then press Enter" autocomplete="off" aria-label="Command"></section>
+<section><h2>&gt; virus scanner</h2><div id="scanmsg"></div><div id="scan"></div><div id="scanpct"></div></section>
+<section><h2>&gt; multivariable solver</h2><pre id="math"></pre></section>
+<section><h2>&gt; site telemetry</h2><div class="stats">
+<div>visitors<b id="s0"></b></div><div>requests/sec<b id="s1"></b></div><div>latency ms<b id="s2"></b></div><div>core temp K<b id="s3"></b></div></div>
+<canvas id="wave" style="height:150px"></canvas></section>
+<section><h2>&gt; system log</h2><pre id="log"></pre></section>
+<section class="wide"><h2>&gt; 125 reactor nodes (5×5×5 lattice)</h2><div id="nodes"></div></section>
+</main>
+<div id="big"></div>
+<script>
+const $=id=>document.getElementById(id);
+let t=0,heat=0,busy=false,ac;
+
+// ---------- multivariable calculus engine ----------
+const H=1e-4;
+const f=(x,y,z)=>Math.sin(x*y)+Math.exp(-z*z)*Math.cos(x+t)+y*z*z/4;
+function partial(g,p,i){const a=[...p],b=[...p];a[i]+=H;b[i]-=H;return (g(...a)-g(...b))/(2*H);}
+const gradient=(g,p)=>p.map((_,i)=>partial(g,p,i));
+function laplacian(g,p){return p.reduce((s,_,i)=>{const a=[...p],b=[...p];a[i]+=H;b[i]-=H;
+  return s+(g(...a)-2*g(...p)+g(...b))/(H*H);},0);}
+const F=[(x,y,z)=>y*z*Math.cos(t),(x,y,z)=>x*x-z,(x,y,z)=>Math.sin(x*y+t)];
+const jacobian=p=>F.map(g=>gradient(g,p));
+const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+  -m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+  +m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+const curl=J=>[J[2][1]-J[1][2],J[0][2]-J[2][0],J[1][0]-J[0][1]];
+function tripleIntegral(g,n){let s=0;for(let k=0;k<n;k++)
+  s+=g(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);return 8*s/n;}
+
+// ---------- interface ----------
+const nodes=[...Array(125)].map(()=>$('nodes').appendChild(document.createElement('i')));
+const src=[partial,gradient,laplacian,det,curl,tripleIntegral,solve,surface,tick].join('\n\n').split('\n');
+let line=0;const code=[],logs=[];
+function fmt(v){return v.map(n=>n.toFixed(4).padStart(9)).join(' ');}
+function solve(){const p=[Math.sin(t),Math.cos(t*.7),Math.sin(t*.3)],J=jacobian(p);
+  $('math').textContent=`p = [${fmt(p)}]\n\nf(p)    = ${f(...p).toFixed(6)}\n∇f      = [${fmt(gradient(f,p))}]\n∇²f     = ${laplacian(f,p).toFixed(6)}\n\nJacobian J =\n${J.map(r=>'  | '+fmt(r)+' |').join('\n')}\n\ndet(J)  = ${det(J).toFixed(6)}\n∇·F     = ${(J[0][0]+J[1][1]+J[2][2]).toFixed(6)}\n∇×F     = [${fmt(curl(J))}]\n∭f dV   ≈ ${tripleIntegral(f,3000).toFixed(6)}`;}
+function fit(c){const w=c.clientWidth,h=c.clientHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  const g=c.getContext('2d');g.clearRect(0,0,w,h);g.strokeStyle=heat?'#ff5a36':'#22d3ee';return [g,w,h];}
+function surface(){const [g,w,h]=fit($('surf')),n=22,a=t*.4,s=Math.min(w,h*1.6)/3.2;
+  const P=(i,j)=>{const x=i/n*2-1,y=j/n*2-1,z=Math.sin(5*Math.hypot(x,y)-t*4)*(.18+heat*.2);
+    const u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a);return [w/2+u*s,h/2+(v*.5-z)*s];};
+  for(let i=0;i<=n;i++)for(const flip of [0,1]){g.beginPath();
+    for(let j=0;j<=n;j++)g.lineTo(...P(flip?j:i,flip?i:j));g.stroke();}
+  const [c,W,H2]=fit($('wave'));c.beginPath();
+  for(let x=0;x<W;x+=3)c.lineTo(x,H2/2+Math.sin(x/17+t*6)*Math.sin(x/53-t)*H2*.35+(Math.random()-.5)*(6+heat*60));c.stroke();}
+function log(m){logs.push(`[${new Date().toLocaleTimeString()}] ${m}`);if(logs.length>17)logs.shift();$('log').textContent=logs.join('\n');}
+function tick(){t+=.1;
+  code.push(src[line++%src.length]);if(code.length>15)code.shift();$('code').textContent=code.join('\n');
+  nodes.forEach((e,i)=>{const v=(Math.sin(i*.37+t*3)+1)/2;e.style.opacity=.15+.85*Math.max(v**3,heat*Math.random());});
+  const r=Math.random();
+  [12840+t*9,3200+r*400+heat*90000,18+r*9+heat*300,310+r*5+heat*3200].forEach((v,i)=>$('s'+i).textContent=Math.floor(v).toLocaleString());
+  if(r<.25)log(['GET /team 200 OK','node sync complete','integral converged','firewall: 0 threats','deploy hash verified','cache warm: /home'][Math.floor(Math.random()*6)]);
+  $('clock').textContent=new Date().toLocaleString();solve();}
+function beep(fq,d=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();
+  o.type='sawtooth';o.frequency.value=fq;v.gain.value=.07;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function launch(){if(busy)return;busy=true;let n=5;const big=$('big');
+  big.style.display='grid';$('status').textContent='ARMING';log('!! LAUNCH SEQUENCE INITIATED');
+  const step=()=>{if(n>0){big.textContent=n;beep(200+(6-n)*120);log(`T-${n}: charging core`);n--;setTimeout(step,900);return;}
+    heat=1;document.body.classList.add('hot');big.textContent='ONLINE';$('status').textContent='MAXIMUM POWER';beep(70,2.5);log('!! CORE AT 100%');
+    setTimeout(()=>big.style.display='none',1500);
+    setTimeout(()=>{heat=0;busy=false;document.body.classList.remove('hot');$('status').textContent='CORE STABLE';log('core cooled. all systems nominal');beep(600,.4);},7000);};
+  step();}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 23 codenames x 5 roles = 115 agents
+const names='Atlas Nova Orion Vega Echo Cipher Zephyr Lyra Titan Sol Kairo Nyx Axel Juno Onyx Rex Iris Volt Sage Draco Luna Blaze Quill'.split(' ');
+const roles=['Guard','Coder','Analyst','Designer','Ops'],cols=['#f87171','#22d3ee','#a78bfa','#f472b6','#4ade80'];
+const jobs=['patching API','scanning uploads','tuning database','reviewing code','watching traffic','building UI','writing tests'];
+const agents=names.flatMap(n=>roles.map((r,k)=>({name:n+'-'+r,c:cols[k],k,x:Math.random()*900,y:Math.random()*380,tx:450,ty:190})));
+const dust=[...Array(500)].map((_,i)=>({c:cols[i%5],x:Math.random()*900,y:Math.random()*380}));
+let shape=null,until=0,frame=0;
+function spell(word){const c=document.createElement('canvas'),w=c.width=$('swarm').clientWidth,h=c.height=380,g=c.getContext('2d');
+  let s=150;g.font=`900 ${s}px Orbitron,sans-serif`;s=Math.min(s,s*w*.9/g.measureText(word).width);
+  g.font=`900 ${s}px Orbitron,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(word,w/2,h/2);
+  const d=g.getImageData(0,0,w,h).data,p=[];for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4)if(d[(y*w+x)*4+3]>128)p.push([x,y]);
+  shape=p.sort(()=>Math.random()-.5);until=Date.now()+6000;}
+function swarm(){const [g,w,h]=fit($('swarm'));frame++;
+  const hubs=roles.map((r,k)=>[w*(.1+.2*k),h*(k%2?.7:.3)]);const forming=shape&&shape.length&&Date.now()<until;
+  if(!forming)hubs.forEach(([x,y],k)=>{g.strokeStyle=cols[k];g.beginPath();g.arc(x,y,24+Math.sin(t*3+k)*4,0,7);g.stroke();g.fillStyle=cols[k];g.textAlign='center';g.fillText(roles[k].toUpperCase(),x,y+4);});
+  agents.concat(dust).forEach((a,i)=>{const lead=i<115;
+    if(forming){[a.tx,a.ty]=shape[Math.floor(i*shape.length/615)%shape.length];}
+    else if(lead){if(Math.random()<.012){const [x,y]=Math.random()<.7?hubs[a.k]:pick(hubs);a.tx=x+(Math.random()-.5)*120;a.ty=y+(Math.random()-.5)*110;}}
+    else{a.tx=(i*137.5+frame*.4)%w;a.ty=(i*71.3)%h;}
+    const jump=!lead&&Math.abs(a.tx-a.x)>w/2;a.x+=(a.tx-a.x)*(jump?1:.07);a.y+=(a.ty-a.y)*(jump?1:.07);
+    g.fillStyle=a.c;g.globalAlpha=lead||forming?1:.25;g.fillRect(a.x,a.y,lead?4:2,lead?4:2);
+    if(lead&&!forming&&(i+Math.floor(frame/90))%14===0){g.textAlign='left';g.fillText(a.name,a.x+7,a.y);}});
+  g.globalAlpha=1;requestAnimationFrame(swarm);}
+
+// virus scanner
+const cells=[...Array(64)].map(()=>$('scan').appendChild(document.createElement('i')));let sc=0,threats=0;
+setInterval(()=>{const i=sc++%64;if(!i)cells.forEach(c=>c.style.background='');
+  const bad=Math.random()<.04;cells[i].style.background=bad?'#ff2d3f':pick(['#4ade80','#22d3ee','#a78bfa']);
+  if(bad){threats++;const n=pick(agents).name;setTimeout(()=>{cells[i].style.background='#ffb000';log(n+' quarantined a threat');},600);}
+  $('scanmsg').textContent=`scanning /company/${pick(['uploads','mail','servers','web','database'])}/file_${sc}.bin`;
+  $('scanpct').textContent=`${Math.round((i+1)/64*100)}% scanned, ${threats} threats neutralized`;},90);
+setInterval(()=>{$('roster').textContent='';for(let i=0;i<12;i++){const d=document.createElement('div');d.textContent=`● ${pick(agents).name}: ${pick(jobs)}`;$('roster').append(d);}},1400);
+
+// terminal
+let queue=[];
+function print(s){const o=$('out');o.textContent=(o.textContent+s+'\n').split('\n').slice(-14).join('\n');}
+setInterval(()=>{if(queue.length)print(queue.shift());},130);
+function run(text){const v=text.trim();if(!v)return;const low=v.toLowerCase();
+  let seed=[...v].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7);const hex=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0).toString(16).padStart(8,'0');
+  const id=v.replace(/\W+/g,'_').slice(0,18),a=pick(agents).name,b=pick(agents).name;
+  print('\nzeki@zaytan:~$ '+v);beep(520,.1);
+  queue=[`> ${a} accepted task`,`def ${id}(x, y, z):`,`    grad = nabla(field_0x${hex()}, [x, y, z])`,`    return integrate(grad @ grad.T, dV)`,`compiling ${id}.core  0x${hex()} 0x${hex()}`,'[████······] 40%  distributing to 115 agents',`> ${b} verifying signature ${hex()}`,'[██████████] 100%',`✔ ${v.toUpperCase()} EXECUTED in ${seed%900+100} ms`];
+  spell(v.toUpperCase().slice(0,12));
+  if(/reactor|launch|pull/.test(low))launch();}
+$('cmd').onkeydown=e=>{if(e.key==='Enter'){run(e.target.value);e.target.value='';}};
+
+// control panel
+'Cooling pumps,Control rods,Turbine A,Turbine B,Neutron flux,Firewall,Deep scan,Encrypt data,Deploy agents,Backup,Load balancer,AI overdrive,Satellite link,Shield grid,Database sync,Lockdown,Pull reactor,SCRAM'.split(',').forEach((n,i)=>{
+  const k=$('panel').appendChild(document.createElement('button'));k.textContent=n;k.style.setProperty('--c',n==='SCRAM'||n==='Lockdown'?'#ff2d3f':cols[i%5]);if(i%3===0)k.className='on';
+  k.onclick=()=>{const on=k.classList.toggle('on');k.blur();beep(on?700:250);log(`ZEKI: ${n} ${on?'engaged':'released'}`);run(n);};});
+
+$('btn').onclick=launch;
+addEventListener('keydown',e=>{if(e.target.id==='cmd'||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'){e.preventDefault();launch();}else if(e.key.length===1)$('cmd').focus();});
+print('ZAYTAN CORE ready. 115 agents online.');swarm();
+setInterval(tick,110);
+(function draw(){surface();requestAnimationFrame(draw);})();
+</script>
+</body>
+</html>
